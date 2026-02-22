@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReadyStreet Tax Filing | CPA Tax Return Preparation</title>
+  <meta name="description" content="Professional AI-assisted tax return preparation for federal and state filings." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-wrapper">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-icon">📋</span>
+          <span class="logo-text">ReadyStreet <strong>Tax Filing</strong></span>
+        </div>
+        <div class="header-badge">AI-Assisted • CPA Reviewed</div>
+      </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar-container">
+      <div class="progress-bar-inner">
+        <div class="step-indicator active" id="step-dot-1">
+          <div class="step-dot">1</div>
+          <div class="step-label">Filer Info</div>
+        </div>
+        <div class="step-line" id="line-1-2"></div>
+        <div class="step-indicator" id="step-dot-2">
+          <div class="step-dot">2</div>
+          <div class="step-label">Upload Documents</div>
+        </div>
+        <div class="step-line" id="line-2-3"></div>
+        <div class="step-indicator" id="step-dot-3">
+          <div class="step-dot">3</div>
+          <div class="step-label">Download Returns</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Step 1: Filer Info -->
+      <section class="step-section active" id="step-1">
+        <div class="card">
+          <div class="card-header">
+            <h1>Start Your Tax Return</h1>
+            <p>Enter your information to begin. We'll prepare your federal and state returns using AI-assisted analysis.</p>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label for="filer-name">Full Legal Name</label>
+              <input type="text" id="filer-name" placeholder="e.g. Jane A. Smith" autocomplete="name" />
+            </div>
+            <div class="form-group">
+              <label for="filer-state">State of Residence</label>
+              <select id="filer-state">
+                <option value="">— Select your state —</option>
+                <option value="Illinois">Illinois</option>
+                <option value="Colorado">Colorado</option>
+              </select>
+            </div>
+            <div class="info-box">
+              <span class="info-icon">ℹ️</span>
+              <span>We will prepare both your <strong>Federal 1040</strong> and your <strong>state return</strong> based on your selection.</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="btn-primary" id="btn-step1" onclick="step1Submit()">
+              <span class="btn-text">Continue</span>
+              <span class="btn-icon">→</span>
+            </button>
+            <div class="status-msg hidden" id="step1-status"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2: Upload Documents -->
+      <section class="step-section" id="step-2">
+        <div class="card">
+          <div class="card-header">
+            <h1>Upload Tax Documents</h1>
+            <p>Upload your prior year return and all current year tax support documents (W-2s, 1099s, etc.).</p>
+            <div class="filer-badge" id="filer-badge"></div>
+          </div>
+          <div class="card-body">
+            <div class="upload-zone" id="upload-zone" ondragover="handleDragOver(event)" ondrop="handleDrop(event)" onclick="document.getElementById('file-input').click()">
+              <div class="upload-icon">☁️</div>
+              <div class="upload-title">Drag & drop files here</div>
+              <div class="upload-subtitle">or click to browse</div>
+              <div class="upload-types">PDF, JPG, PNG accepted</div>
+              <input type="file" id="file-input" multiple accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="handleFileSelect(event)" />
+            </div>
+            <div class="file-list" id="file-list"></div>
+            <div class="upload-progress hidden" id="upload-progress">
+              <div class="progress-bar-upload">
+                <div class="progress-fill" id="progress-fill"></div>
+              </div>
+              <div class="progress-text" id="progress-text">Uploading to secure storage...</div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="btn-secondary" onclick="goToStep(1)">← Back</button>
+            <button class="btn-primary" id="btn-create" onclick="createReturns()" disabled>
+              <span class="btn-text">🤖 Create Tax Returns</span>
+            </button>
+          </div>
+          <div class="status-msg hidden" id="step2-status"></div>
+          <div class="processing-overlay hidden" id="processing-overlay">
+            <div class="processing-card">
+              <div class="spinner"></div>
+              <h3>Preparing Your Returns</h3>
+              <p>Claude AI is analyzing your documents and completing your federal and state returns. This may take 1–2 minutes.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: Download Returns -->
+      <section class="step-section" id="step-3">
+        <div class="card">
+          <div class="card-header success-header">
+            <div class="success-icon">✅</div>
+            <h1>Your Tax Returns Are Ready</h1>
+            <p>Review the drafted returns below. Your CPA should verify all figures before filing.</p>
+          </div>
+          <div class="card-body">
+            <div class="returns-grid">
+              <div class="return-card federal">
+                <div class="return-icon">🇺🇸</div>
+                <h3>Federal Return</h3>
+                <p>Form 1040 — 2025 Tax Year</p>
+                <a class="btn-download" id="federal-download" href="#" target="_blank">
+                  ⬇ Download Federal Return
+                </a>
+              </div>
+              <div class="return-card state">
+                <div class="return-icon">📄</div>
+                <h3>State Return</h3>
+                <p id="state-return-label">State Tax Return — 2025</p>
+                <a class="btn-download" id="state-download" href="#" target="_blank">
+                  ⬇ Download State Return
+                </a>
+              </div>
+            </div>
+            <div class="disclaimer">
+              <strong>⚠️ CPA Review Required:</strong> These are AI-drafted returns for review purposes. A licensed CPA must verify all figures, apply professional judgment, and sign before filing.
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="btn-secondary" onclick="startOver()">Start New Return</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="app-footer">
+      <p>© 2026 ReadyStreet LLC · AI-assisted tax preparation · All returns require CPA review before filing</p>
+    </footer>
+
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
