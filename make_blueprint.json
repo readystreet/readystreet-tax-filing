@@ -1,0 +1,103 @@
+{
+  "name": "Tax Filing Automation - ReadyStreet",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebhooks",
+      "version": 1,
+      "parameters": {
+        "hook": ""
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Tax App Trigger"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "google-drive:CreateAFolder",
+      "version": 9,
+      "parameters": {
+        "folderId": "root"
+      },
+      "mapper": {
+        "name": "{{1.filerName}} - Tax Documents"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Create Filer Folder"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "airtable:CreateARecord",
+      "version": 1,
+      "parameters": {
+        "baseId": "appF0cIL2YQNmNDke",
+        "tableId": "Tax Filers"
+      },
+      "mapper": {
+        "Filer Name": "{{1.filerName}}",
+        "State": "{{1.state}}",
+        "Status": "Processing",
+        "Drive Folder ID": "{{2.folderId}}",
+        "Drive Folder URL": "{{2.webViewLink}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Log to Airtable"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "google-drive:UploadAFile",
+      "version": 9,
+      "parameters": {},
+      "mapper": {
+        "folderId": "{{2.folderId}}",
+        "file": "{{1.files}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "Upload to Drive"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "anthropic:CreateAMessage",
+      "version": 1,
+      "parameters": {
+        "model": "claude-3-5-sonnet-latest"
+      },
+      "mapper": {
+        "system": "You are an expert CPA assistant. Use the tax instructions from your context to draft a return.",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Prepare a 1040 draft for {{1.filerName}} residing in {{1.state}}."
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0,
+          "name": "Claude AI Analysis"
+        }
+      }
+    }
+  ]
+}
